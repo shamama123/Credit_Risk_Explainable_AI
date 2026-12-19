@@ -1,6 +1,6 @@
 import pytest
 
-from src.credit_risk.leakage import BANNED_ALWAYS, EXCLUDED, FEATURES, check_features
+from src.leakage import BANNED_ALWAYS, EXCLUDED, FEATURES, check_features
 
 ALL_COLUMNS = {
     "id", "issue_d", "revenue", "dti_n", "loan_amnt", "fico_n", "experience_c",

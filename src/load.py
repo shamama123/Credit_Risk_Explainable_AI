@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw" / "LC_loans_granting_model_dataset.csv"
 OUT = ROOT / "data" / "processed" / "loans_typed.parquet"
 

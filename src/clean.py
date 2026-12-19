@@ -9,14 +9,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.credit_risk.leakage import FEATURES, check_features
+from src.leakage import FEATURES, check_features
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 POPULATION = ROOT / "data" / "processed" / "population.parquet"
 CLEAN = ROOT / "data" / "processed" / "clean.parquet"
-RULES = ROOT / "reports" / "cleaning_rules.json"
+RULES = ROOT / "reports" / "tables" / "cleaning_rules.json"
 TEST_YEAR = 2015
-KEEP = ["id", "issue_d", "Default"]
+# Carried through unchanged: keys, target, and geography for fairness checks only (D-008).
+KEEP = ["id", "issue_d", "Default", "addr_state", "zip_code"]
 
 # Where a rare or unseen level goes, per categorical feature.
 FALLBACK = {"purpose": "other", "home_ownership_n": "RENT", "emp_length": "NI"}

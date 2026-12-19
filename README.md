@@ -25,15 +25,15 @@ Requires Python 3.12. On macOS, XGBoost and LightGBM also need OpenMP: `brew ins
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python -m src.credit_risk.download      # fetch and verify the data
-python -m src.credit_risk.profile_raw   # first look at the raw data
+python -m src.download      # fetch and verify the data
+python -m src.profile_raw   # first look at the raw data
 ~~~
 
 ## Repository structure
 
 ~~~
 docs/              problem statement
-src/credit_risk/   pipeline code (download, profiling, cleaning, models, explanations)
+src/   pipeline code (download, profiling, cleaning, models, explanations)
 sql/               analytical queries
 tests/             pytest tests
 reports/figures/   charts used in this README

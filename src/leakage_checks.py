@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 POPULATION = ROOT / "data" / "processed" / "population.parquet"
 
 pd.set_option("display.width", 160)

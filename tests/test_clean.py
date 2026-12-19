@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-from src.credit_risk.clean import Cleaner
-from src.credit_risk.leakage import FEATURES
+from src.clean import Cleaner
+from src.leakage import FEATURES
 
 
 def loans(n, **overrides):

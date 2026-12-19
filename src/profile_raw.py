@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-RAW = (Path(__file__).resolve().parents[2]
+RAW = (Path(__file__).resolve().parents[1]
        / "data" / "raw" / "LC_loans_granting_model_dataset.csv")
 
 pd.set_option("display.width", 160)

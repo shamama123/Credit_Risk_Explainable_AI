@@ -5,7 +5,7 @@ Each decision records what was decided, why, and what follows from it.
 ## D-001 Data source: Lending Club granting-model dataset (Zenodo)
 - **Decision:** use the Lending Club dataset for granting models (Zenodo, DOI 10.5281/zenodo.11295916, CC BY 4.0).
 - **Reason:** clear open licence, 1.35M loans, application-time fields only, and issue dates that allow an out-of-time test.
-- **Consequence:** the data is never committed; `src/credit_risk/download.py` fetches it and checks its MD5. US data, so limitations are stated for a German use case.
+- **Consequence:** the data is never committed; `src/download.py` fetches it and checks its MD5. US data, so limitations are stated for a German use case.
 
 ## D-002 Population: loans issued 2012 to 2015
 - **Decision:** model only loans issued 2012 to 2015; train on 2012 to 2014, test out of time on 2015.
@@ -48,10 +48,10 @@ Each decision records what was decided, why, and what follows from it.
 
 **Decision:** `Cleaner.fit()` learns its rules from 2012-2014 loans and `transform()` applies them to every year. dti is clipped to the training range (0 to 39.99); income is capped at the training 99.9th percentile (500,000); emp_length "NI" stays its own level; category levels with fewer than 1,000 training loans or unseen in training go to a fallback (purpose to "other", home ownership to RENT). Loan amount and FICO are unchanged.
 **Reason:** training data has no missing values, but 2015 has values training never saw: 70 loans with dti above 40 (Lending Club appears to have relaxed its limit) and a new purpose, "educational". "NI" defaults at 22.1% versus about 17%, so its missingness carries information. Choosing rules on 2015 would make the test dishonest.
-**Consequence:** no loans are dropped (786,816 rows, 146,631 defaults before and after). Learned rules are saved to reports/cleaning_rules.json.
+**Consequence:** no loans are dropped (786,816 rows, 146,631 defaults before and after). Learned rules are saved to reports/tables/cleaning_rules.json.
 
 ## D-010 Drop experience_c
 
 **Decision:** remove experience_c from the features; the model uses 7 columns. Updates D-007.
 **Reason:** it equals 1 for all 411,273 training loans, so it carries no information.
-**Consequence:** listed as excluded in src/credit_risk/leakage.py, where a test rejects it.
+**Consequence:** listed as excluded in src/leakage.py, where a test rejects it.

@@ -6,3 +6,4 @@ data/
 mlruns/
 *.part
 .ipynb_checkpoints/
+.pytest_cache/

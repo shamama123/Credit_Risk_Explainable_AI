@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.credit_risk.leakage import FEATURES
+from src.leakage import FEATURES
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 POPULATION = ROOT / "data" / "processed" / "population.parquet"
 NUMERIC = ["revenue", "dti_n", "loan_amnt", "fico_n"]
 QUANTILES = [0, 0.001, 0.01, 0.5, 0.99, 0.999, 1]

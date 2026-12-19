@@ -16,7 +16,7 @@ import certifi
 URL = ("https://zenodo.org/records/11295916/files/"
        "LC_loans_granting_model_dataset.csv?download=1")
 MD5 = "b019384d6bc65bf2a3e839362e4ff502"
-RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"
+RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw"
 TARGET = RAW_DIR / "LC_loans_granting_model_dataset.csv"
 
 

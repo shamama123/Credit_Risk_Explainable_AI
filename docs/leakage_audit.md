@@ -1,6 +1,6 @@
 # Leakage audit
 
-Each column was checked for one question: would its value be known, and mean the same thing, at the moment a German lender decides on an application? The roles are enforced in code by `src/credit_risk/leakage.py` and tested in `tests/test_leakage.py`. Evidence comes from `python -m src.credit_risk.leakage_checks`.
+Each column was checked for one question: would its value be known, and mean the same thing, at the moment a German lender decides on an application? The roles are enforced in code by `src/leakage.py` and tested in `tests/test_leakage.py`. Evidence comes from `python -m src.leakage_checks`.
 
 | Column | Role | Evidence and reason |
 |---|---|---|

@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 TYPED = ROOT / "data" / "processed" / "loans_typed.parquet"
 POPULATION = ROOT / "data" / "processed" / "population.parquet"
 REPORTS = ROOT / "reports"
@@ -82,19 +82,20 @@ def main() -> None:
     steps.append(step(f"  of which out-of-time test ({LAST_YEAR})", pop[pop_years == LAST_YEAR]))
 
     FIGURES.mkdir(parents=True, exist_ok=True)
+    (REPORTS / "tables").mkdir(parents=True, exist_ok=True)
     steps_df = pd.DataFrame(steps)
-    steps_df.to_csv(REPORTS / "population_steps.csv", index=False)
+    steps_df.to_csv(REPORTS / "tables" / "population_steps.csv", index=False)
     pop.to_parquet(POPULATION, index=False)
 
     vintages = vintage_table(df)
-    vintages.to_csv(REPORTS / "vintage_by_quarter.csv")
+    vintages.to_csv(REPORTS / "tables" / "vintage_by_quarter.csv")
     plot_vintages(vintages, FIGURES / "vintage_default_rate.png")
 
     print(steps_df.to_string(index=False))
     print("\nDefault rate by issue quarter:")
     print(vintages.to_string())
-    print(f"\nSaved {POPULATION.relative_to(ROOT)}, reports/population_steps.csv,")
-    print("reports/vintage_by_quarter.csv and reports/figures/vintage_default_rate.png")
+    print(f"\nSaved {POPULATION.relative_to(ROOT)}, reports/tables/population_steps.csv,")
+    print("reports/tables/vintage_by_quarter.csv and reports/figures/vintage_default_rate.png")
 
 
 if __name__ == "__main__":

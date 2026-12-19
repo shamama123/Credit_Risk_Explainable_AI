@@ -1,7 +1,7 @@
 # Data dictionary
 
 Source: Lending Club loan dataset for granting models (Zenodo, DOI 10.5281/zenodo.11295916, CC BY 4.0).
-1,347,681 loans issued 2007 to 2018, 15 columns. Definitions follow the dataset description; ranges come from `src/credit_risk/profile_raw.py`. Amounts are in US dollars.
+1,347,681 loans issued 2007 to 2018, 15 columns. Definitions follow the dataset description; ranges come from `src/profile_raw.py`. Amounts are in US dollars.
 
 The dataset authors kept only loans that ended as fully paid or defaulted, and removed interest rate, grade and sub-grade because Lending Club produced them with its own credit assessment.
 

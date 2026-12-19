@@ -1,0 +1,42 @@
+{
+  "dti_n": [
+    0.0,
+    39.99
+  ],
+  "revenue_cap": 500000.0,
+  "levels": {
+    "purpose": [
+      "car",
+      "credit_card",
+      "debt_consolidation",
+      "home_improvement",
+      "house",
+      "major_purchase",
+      "medical",
+      "moving",
+      "other",
+      "small_business",
+      "vacation",
+      "wedding"
+    ],
+    "home_ownership_n": [
+      "MORTGAGE",
+      "OWN",
+      "RENT"
+    ],
+    "emp_length": [
+      "1 year",
+      "10+ years",
+      "2 years",
+      "3 years",
+      "4 years",
+      "5 years",
+      "6 years",
+      "7 years",
+      "8 years",
+      "9 years",
+      "< 1 year",
+      "NI"
+    ]
+  }
+}

@@ -31,3 +31,15 @@ Each decision records what was decided, why, and what follows from it.
 - **Decision:** treat the level shift between training years and 2015 as a finding, not a problem to tune away.
 - **Reason:** the default rate by issue quarter rises smoothly from 2012 to 2015: 17.2% on average for 2012 to 2014 (train) against 20.2% for 2015 (test).
 - **Consequence:** a model fitted on 2012 to 2014 is expected to under-predict 2015 PDs. Calibration and population stability (PSI) are checked on the out-of-time year and reported as they are; the test year is never used for fitting.
+
+## D-007 Feature set
+
+**Decision:** the model may use 8 application-time columns: revenue, dti_n, loan_amnt, fico_n, experience_c, emp_length, purpose, home_ownership_n.
+**Reason:** each is known when the application arrives and has the same meaning in every year.
+**Consequence:** `check_features()` stops any training run that receives another column. Changing the list means changing this decision and the tests.
+
+## D-008 Excluded columns and geography
+
+**Decision:** exclude desc, title, id and issue_d as features, and never allow int_rate, grade or sub_grade. Keep addr_state and zip_code out of the model, but use them for fairness diagnostics.
+**Reason:** desc measures the issue year (59% filled in 2012, 0% in 2015); title repeats purpose as free text; the lender's grade and rate copy its old model; geography is a proxy for protected groups and means nothing for a German applicant.
+**Consequence:** the model gives up some apparent accuracy in exchange for one that holds in a later year and can be defended to a regulator. Full table: docs/leakage_audit.md.

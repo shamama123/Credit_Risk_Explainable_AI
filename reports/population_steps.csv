@@ -1,0 +1,6 @@
+step,loans,defaults,default_rate_pct
+All loans in the dataset,1347681,269249,19.98
+Target is 0 or 1,1347681,269249,19.98
+Issued 2012 to 2015,786816,146631,18.64
+  of which train (2012 to 2014),411273,70829,17.22
+  of which out-of-time test (2015),375543,75802,20.18

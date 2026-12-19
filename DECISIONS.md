@@ -16,3 +16,8 @@ Each decision records what was decided, why, and what follows from it.
 - **Decision:** files in `data/raw/` are never edited.
 - **Reason:** cleaning choices must be visible, reviewable and reversible.
 - **Consequence:** all cleaning is code that reads `data/raw/` and writes `data/processed/`.
+
+## D-004 Typed Parquet as the working copy
+- **Decision:** load the raw CSV once with an explicit type for every column, parse `issue_d` as a date, and save `data/processed/loans_typed.parquet`. Values are not changed at this step.
+- **Reason:** CSV loses types and is slow to read; explicit types fail loudly on unexpected columns or dates instead of guessing.
+- **Consequence:** later steps read the 34 MB Parquet file; a reconciliation (rows, defaults, total loan amount) must match the CSV exactly.

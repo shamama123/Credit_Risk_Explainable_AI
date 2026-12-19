@@ -25,17 +25,19 @@ Requires Python 3.12. On macOS, XGBoost and LightGBM also need OpenMP: `brew ins
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python -m src.download      # fetch and verify the data
-python -m src.profile_raw   # first look at the raw data
+python -m src.build_data    # download, verify and rebuild all data and the SQLite database
+pytest                      # run the tests
+python -m src.run_sql sql/02_default_rate_by_purpose.sql   # run any query
 ~~~
 
 ## Repository structure
 
 ~~~
-docs/              problem statement
-src/   pipeline code (download, profiling, cleaning, models, explanations)
-sql/               analytical queries
+docs/              problem statement, data dictionary, leakage audit
+src/               pipeline code, each step run as python -m src.<name>
+sql/               numbered SQL queries, run with src/run_sql.py
 tests/             pytest tests
+reports/tables/    aggregate result tables (no borrower rows)
 reports/figures/   charts used in this README
 data/              raw and processed data (git-ignored)
 DECISIONS.md       every modelling decision with its reason

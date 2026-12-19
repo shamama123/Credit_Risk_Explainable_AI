@@ -1,0 +1,8 @@
+feature,gini
+fico_n,0.17
+dti_n,0.139
+revenue,0.109
+loan_amnt,0.092
+purpose,0.068
+home_ownership_n,0.067
+emp_length,0.033

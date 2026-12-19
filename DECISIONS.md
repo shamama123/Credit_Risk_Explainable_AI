@@ -21,3 +21,13 @@ Each decision records what was decided, why, and what follows from it.
 - **Decision:** load the raw CSV once with an explicit type for every column, parse `issue_d` as a date, and save `data/processed/loans_typed.parquet`. Values are not changed at this step.
 - **Reason:** CSV loses types and is slow to read; explicit types fail loudly on unexpected columns or dates instead of guessing.
 - **Consequence:** later steps read the 34 MB Parquet file; a reconciliation (rows, defaults, total loan amount) must match the CSV exactly.
+
+## D-005 Target definition and CRR Art. 178
+- **Decision:** use the dataset's `Default` column (1 = charged off, 0 = fully paid) as the target.
+- **Reason:** it is the only outcome available; there is no payment history to rebuild a 90-days-past-due flag.
+- **Consequence:** CRR Art. 178 defines default at 90 days past due; Lending Club charges off later, typically after 120 days or more. Some loans that recovered after 90 days past due count as good here but would be defaults for a bank, so PDs from this model are likely lower than regulatory PDs. Stated as a limitation in the model card.
+
+## D-006 Expect drift between train and out-of-time test
+- **Decision:** treat the level shift between training years and 2015 as a finding, not a problem to tune away.
+- **Reason:** the default rate by issue quarter rises smoothly from 2012 to 2015: 17.2% on average for 2012 to 2014 (train) against 20.2% for 2015 (test).
+- **Consequence:** a model fitted on 2012 to 2014 is expected to under-predict 2015 PDs. Calibration and population stability (PSI) are checked on the out-of-time year and reported as they are; the test year is never used for fitting.

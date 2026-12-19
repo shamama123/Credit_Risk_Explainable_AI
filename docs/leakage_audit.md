@@ -8,7 +8,7 @@ Each column was checked for one question: would its value be known, and mean the
 | dti_n | feature | debt-to-income ratio, known at application; value 999 handled in cleaning |
 | loan_amnt | feature | amount requested |
 | fico_n | feature | credit bureau score at application; stands in for a SCHUFA score |
-| experience_c | feature | kept for now; near-constant, reviewed in cleaning |
+| experience_c | excluded | equal to 1 for all 411,273 training loans (D-010) |
 | emp_length | feature | years employed, stated by the applicant |
 | purpose | feature | stated loan purpose |
 | home_ownership_n | feature | housing status, stated by the applicant |

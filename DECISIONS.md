@@ -43,3 +43,15 @@ Each decision records what was decided, why, and what follows from it.
 **Decision:** exclude desc, title, id and issue_d as features, and never allow int_rate, grade or sub_grade. Keep addr_state and zip_code out of the model, but use them for fairness diagnostics.
 **Reason:** desc measures the issue year (59% filled in 2012, 0% in 2015); title repeats purpose as free text; the lender's grade and rate copy its old model; geography is a proxy for protected groups and means nothing for a German applicant.
 **Consequence:** the model gives up some apparent accuracy in exchange for one that holds in a later year and can be defended to a regulator. Full table: docs/leakage_audit.md.
+
+## D-009 Cleaning rules learned on training years only
+
+**Decision:** `Cleaner.fit()` learns its rules from 2012-2014 loans and `transform()` applies them to every year. dti is clipped to the training range (0 to 39.99); income is capped at the training 99.9th percentile (500,000); emp_length "NI" stays its own level; category levels with fewer than 1,000 training loans or unseen in training go to a fallback (purpose to "other", home ownership to RENT). Loan amount and FICO are unchanged.
+**Reason:** training data has no missing values, but 2015 has values training never saw: 70 loans with dti above 40 (Lending Club appears to have relaxed its limit) and a new purpose, "educational". "NI" defaults at 22.1% versus about 17%, so its missingness carries information. Choosing rules on 2015 would make the test dishonest.
+**Consequence:** no loans are dropped (786,816 rows, 146,631 defaults before and after). Learned rules are saved to reports/cleaning_rules.json.
+
+## D-010 Drop experience_c
+
+**Decision:** remove experience_c from the features; the model uses 7 columns. Updates D-007.
+**Reason:** it equals 1 for all 411,273 training loans, so it carries no information.
+**Consequence:** listed as excluded in src/credit_risk/leakage.py, where a test rejects it.

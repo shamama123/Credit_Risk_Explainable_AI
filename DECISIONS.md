@@ -335,3 +335,29 @@ Every analytical decision, with its evidence and its consequences. Each entry is
 - On macOS, PyTorch and XGBoost load separate OpenMP runtimes, so the network tests run in their own process.
 
 **Status:** Accepted.
+
+## D-018: Platt scaling on the newest training loans; isotonic not used (2026-12-23)
+
+**Question.** Do the predicted PDs match observed default rates, and should a calibration map be applied?
+
+**Evidence**
+
+- Set-up: in each time fold the model is trained on the older 90% of the training loans; Platt scaling and isotonic regression are fitted on the newest 10%; all versions are scored on the validation half-year.
+- Raw models rank and scale well: calibration slope 1.01 (scorecard) and 0.90 (XGBoost), mean PD 0.167 against an observed 0.170. The error is in the level: expected calibration error (ECE) 0.016 and 0.015.
+- Platt scaling lowers ECE to 0.009 (scorecard) and 0.010 (XGBoost), brings both slopes to 1.01-1.03, improves Brier slightly (0.1361 to 0.1359; 0.1359 to 0.1356) and leaves Gini unchanged.
+- Isotonic regression gives no better ECE than Platt and costs Gini (0.0025 for both models), because its steps tie applicants.
+- The map follows the most recent default rate. It helped in three folds (in 2014 H2 the mean PD moved from 0.170 to 0.196 against 0.191 observed) and hurt in one (2014 H1, where the rate rose after a quieter period).
+
+**Decision.**
+
+- Both models are calibrated with Platt scaling fitted on the newest 10% of their training loans.
+- Isotonic regression is not used.
+
+**Consequences**
+
+- PD level depends on the credit cycle: calibration can only follow the latest observed rate. The out-of-time result on 2015 (default rate 20.2%) will report the level gap separately from ranking.
+- A logistic map keeps the order of applicants, so scorecard points and reason codes are unchanged.
+- The binomial test per rating grade (master scale) is the formal check of calibration on 2015.
+- Results are in `reports/tables/calibration_cv.csv`, `calibration_summary.csv` and `reports/figures/calibration_reliability.png`.
+
+**Status:** Accepted.

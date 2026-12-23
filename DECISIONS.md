@@ -286,3 +286,26 @@ Every analytical decision, with its evidence and its consequences. Each entry is
 - Results are in `reports/tables/gbm_cv.csv` and `gbm_summary.csv`; runs are logged in MLflow.
 
 **Status:** Accepted.
+
+## D-016: Monotonic constraints adopted, tuned settings not (2026-12-23)
+
+**Question.** Do monotonic constraints and a hyperparameter search improve the XGBoost challenger (D-015)?
+
+**Evidence**
+
+- Constraints: PD may only fall with FICO and only rise with dti, loan-to-income and missing employment length; purpose and home ownership are free.
+- With the default settings, constraints raise mean Gini from 0.292 to 0.297 and lower its spread across folds (0.014 to 0.013).
+- An Optuna search (30 trials, TPE sampler, seed 42) on the first three folds finds settings that score 0.297 on all four folds, +0.0003 over the constrained default. On the held-out fold (2014 H2), which the search never saw, the tuned model scores 0.315 against 0.316 for the default.
+- Both stay above the scorecard on the held-out fold (0.305).
+
+**Decision.**
+
+- The challenger is XGBoost with monotonic constraints and the default settings from D-015.
+- The tuned settings are not adopted: their gain is within noise and does not hold on the held-out fold.
+
+**Consequences**
+
+- The challenger's Gini is 0.297, +0.011 over the scorecard, and every feature moves PD in the direction a credit officer expects.
+- The search stays on record as a tested, negative result: `reports/tables/tune_trials.csv`, `tune_summary.csv` and `tuned_params.json`.
+
+**Status:** Accepted.

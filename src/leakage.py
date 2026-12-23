@@ -22,7 +22,7 @@ EXCLUDED = {
     "desc": "filled 59% in 2012 and 0% in 2015: measures the issue year, not the borrower; free text may hold personal details",
     "title": "free text that repeats purpose (44,492 variants); may hold personal details",
     "zip_code": "geographic proxy for protected groups; 176 areas with fewer than 100 loans; used only for fairness diagnostics",
-    "addr_state": "geographic proxy with no meaning for a German applicant; used only for fairness diagnostics",
+    "addr_state": "geographic proxy, not a credit characteristic; used only for fairness diagnostics",
 }
 
 BANNED_ALWAYS = {"int_rate", "grade", "sub_grade"}

@@ -1,7 +1,7 @@
 # Problem statement
 
 ## 1. Context
-A German consumer lender (for example a bank's Ratenkredit team or a consumer-credit fintech) offers unsecured instalment loans. Every application must be approved or rejected quickly, consistently and in a way that can be explained to the applicant and to the supervisor.
+A consumer lender (for example a bank's instalment-loan team or a consumer-credit fintech) offers unsecured instalment loans. Every application must be approved or rejected quickly, consistently and in a way that can be explained to the applicant and to the supervisor.
 
 ## 2. The decision
 At application time, estimate each applicant's **probability of default (PD)** and use it to decide: approve or reject. The PD also feeds expected loss (PD × LGD × exposure) and a cut-off chosen on cost, not on accuracy alone.
@@ -39,8 +39,8 @@ One wrong approval costs roughly as much as ten wrong rejections. A cut-off that
 - Business case: the recommended cut-off is chosen on expected profit, with its assumptions shown next to the number.
 
 ## 7. Data and limitations
-Lending Club loans issued 2012 to 2015 (786,816 loans, application-time fields only), CC BY 4.0. What this data cannot tell a German lender:
-- It is US peer-to-peer lending, not a German bank's book, and the economy of 2012 to 2015.
+Lending Club loans issued 2012 to 2015 (786,816 loans, application-time fields only), CC BY 4.0. What this data cannot tell another lender:
+- It is US peer-to-peer lending, not a bank's own book, and reflects the economy of 2012 to 2015.
 - Only approved loans are observed (no reject inference), so the model learns from a pre-selected population.
 - No recovery data: LGD is an assumption (45%), not a model.
 - No age or gender fields, so fairness can only be checked on available groups (state, income band, home ownership).

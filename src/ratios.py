@@ -1,6 +1,6 @@
 """Ratio features built from one application's own values (D-014).
 
-Why: loan size matters relative to income, not on its own (Day 9 and Day 10).
+Why: loan size matters relative to income, not on its own (D-013 and D-014).
 These ratios learn nothing from data, so they cannot leak between periods. In
 their own module so that the scorecard and the feature experiments can both
 use them without importing each other.

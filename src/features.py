@@ -1,6 +1,6 @@
 """Ratio features and the full scorecard pipeline: ratios, then WoE bins, then logistic regression.
 
-Why: Day 9 showed loan amount earns almost as many points as FICO once income
+Why: The D-013 scorecard showed loan amount earns almost as many points as FICO once income
 is in the model, which suggests that the loan relative to income is the risk.
 The dataset has no instalment, term, credit history or revolving balance
 columns, so the plan's other ratios cannot be built here. Two can: loan to
@@ -102,9 +102,9 @@ def main() -> None:
         print(iv.to_string())
         print("\nWoE bins of the ratios:")
         print(tables.to_string(index=False))
-        print("\nPipeline cross-validated on the 4 time folds (Day 9 scorecard: Gini 0.2806):")
+        print("\nPipeline cross-validated on the 4 time folds (D-013 scorecard: Gini 0.2806):")
         print(summary.to_string())
-        print(f"\nPipeline reproduces Day 9: {abs(base['gini'].mean() - 0.2806) < 0.0005}")
+        print(f"\nPipeline reproduces D-013: {abs(base['gini'].mean() - 0.2806) < 0.0005}")
         print("\nAgainst the 7-feature scorecard (D-012 rule: gain on average and in 3 of 4 folds, right signs):")
         print(trial.to_string(index=False))
     print("\nSaved reports/tables/features_cv.csv, features_trial.csv and ratio_woe_tables.csv; runs logged in MLflow")

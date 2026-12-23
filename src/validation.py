@@ -3,7 +3,7 @@
 Why: a credit model scores applications that arrive after it was built, so every
 fold trains on loans issued earlier and validates on loans issued later. A random
 split would mix future loans into training and overstate performance. The 2015
-out-of-time test is never read here (D-002); it is opened once, on Day 15.
+out-of-time test is never read here (D-002); it is opened once, for the final evaluation.
 """
 from dataclasses import dataclass
 

@@ -1,0 +1,8 @@
+feature,iv_train,bins,strength,iv_valid_mean,iv_valid_min
+fico_n,0.1041,12,medium,0.098,0.0866
+dti_n,0.0578,12,weak,0.0586,0.0425
+revenue,0.0379,11,weak,0.0404,0.0364
+loan_amnt,0.0285,9,weak,0.0291,0.0198
+purpose,0.018,4,not useful,0.0171,0.0119
+home_ownership_n,0.0165,3,not useful,0.0174,0.0148
+emp_length,0.0054,2,not useful,0.0052,0.0037

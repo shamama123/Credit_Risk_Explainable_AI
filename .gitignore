@@ -7,3 +7,4 @@ mlruns/
 *.part
 .ipynb_checkpoints/
 .pytest_cache/
+mlflow.db

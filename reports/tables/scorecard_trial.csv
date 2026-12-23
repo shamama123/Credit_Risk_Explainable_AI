@@ -1,0 +1,4 @@
+feature,gini_gain_mean,folds_improved,signs_ok,kept
+purpose,0.0064,4,True,True
+home_ownership_n,0.0038,4,True,True
+emp_length,0.0016,4,True,True

@@ -3,7 +3,7 @@
 Why: the scorecard is the bank-standard model and the benchmark every later
 model has to beat. A logistic regression on WoE values turns each bin into a
 fixed number of points, so a score can be explained line by line. The three
-weak features are tested one at a time against the core four, and only kept
+weak features are tested one at a time against the core features, and only kept
 if they help out of time (D-012). Training years only; 2015 stays locked.
 """
 from pathlib import Path
@@ -14,14 +14,16 @@ from sklearn.linear_model import LogisticRegression
 
 from src.config import TRAIN_LAST_YEAR
 from src.leakage import FEATURES
+from src.ratios import RatioFeatures
 from src.tracking import log_cv_run, start_experiment
 from src.validation import metric_set, time_folds
-from src.woe import WoEBinner
+from src.woe import NUMERIC, WoEBinner
 
 ROOT = Path(__file__).resolve().parents[1]
 CLEAN = ROOT / "data" / "processed" / "clean.parquet"
 TABLES = ROOT / "reports" / "tables"
-CORE = ["fico_n", "dti_n", "revenue", "loan_amnt"]
+# Loan size enters relative to income, which replaces both loan amount and income (D-014).
+CORE = ["fico_n", "dti_n", "loan_to_income"]
 TRIAL = ["purpose", "home_ownership_n", "emp_length"]
 # Scaling: 600 points means odds of 50 goods to 1 bad; every 20 points doubles the odds.
 BASE_SCORE, BASE_ODDS, PDO = 600, 50, 20
@@ -43,13 +45,18 @@ def pd_from_score(score):
     return 1 / (1 + np.exp((np.asarray(score) - OFFSET) / FACTOR))
 
 
+def scorecard_binner() -> WoEBinner:
+    return WoEBinner(numeric=NUMERIC + ["loan_to_income"])
+
+
 def cross_validate(df: pd.DataFrame, y: pd.Series, feature_sets: dict) -> pd.DataFrame:
     """Bins and model refitted inside every fold, scored on the fold's next half-year."""
     rows = []
+    X = RatioFeatures().transform(df[FEATURES])
     for fold in time_folds(df["issue_d"]):
-        binner = WoEBinner().fit(df.loc[fold.train, FEATURES], y[fold.train])
-        woe_train = binner.transform(df.loc[fold.train, FEATURES])
-        woe_valid = binner.transform(df.loc[fold.valid, FEATURES])
+        binner = scorecard_binner().fit(X.loc[fold.train], y[fold.train])
+        woe_train = binner.transform(X.loc[fold.train])
+        woe_valid = binner.transform(X.loc[fold.valid])
         for name, features in feature_sets.items():
             model = fit_logistic(woe_train[features], y[fold.train])
             scores = metric_set(y[fold.valid], model.predict_proba(woe_valid[features])[:, 1])
@@ -93,7 +100,7 @@ def main() -> None:
     df = df[df["issue_d"].dt.year <= TRAIN_LAST_YEAR].reset_index(drop=True)
     y = df["Default"].astype(int)
 
-    # 1. Trial: each weak feature added to the core four on its own.
+    # 1. Trial: each weak feature added to the core features on its own.
     sets = {"core": CORE, **{f"core+{t}": CORE + [t] for t in TRIAL}}
     cv = cross_validate(df, y, sets)
     core = cv[cv["features"] == "core"].set_index("fold")
@@ -111,8 +118,9 @@ def main() -> None:
     # 2. Final feature set on the folds, then fitted on all training years.
     final_features = CORE + kept
     final_cv = cross_validate(df, y, {"final": final_features})
-    binner = WoEBinner().fit(df[FEATURES], y)
-    woe = binner.transform(df[FEATURES])
+    X = RatioFeatures().transform(df[FEATURES])
+    binner = scorecard_binner().fit(X, y)
+    woe = binner.transform(X)
     model = fit_logistic(woe[final_features], y)
     table = points_table(binner, model, final_features)
 
@@ -135,12 +143,12 @@ def main() -> None:
         print(f"WoE logistic scorecard, training loans 2012-{TRAIN_LAST_YEAR}; 2015 locked.\n")
         print("Cross-validated on the 4 time folds (FICO-only baseline: Gini 0.162, KS 0.122, Brier 0.1394):")
         print(summary.to_string())
-        print("\nTrial of the weak features against the core four (D-012):")
+        print("\nTrial of the weak features against the core features (D-012):")
         print(trial.to_string(index=False))
         print(f"\nFinal features: {', '.join(final_features)}")
         print("\nScorecard points (600 = odds 50:1, +20 points doubles the odds):")
         print(table.to_string(index=False))
-        scores = total_points(table, binner, df)
+        scores = total_points(table, binner, X)
         print(f"\nScore range in training: {scores.min()} to {scores.max()}, median {int(scores.median())}")
         print(f"Break-even PD of 9% (problem statement) is a score of about "
               f"{score_from_log_odds(np.log(0.91 / 0.09)):.0f}")

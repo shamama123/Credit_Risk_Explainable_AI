@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.base import BaseEstimator, TransformerMixin
 
 from src.clean import FALLBACK
 from src.config import TRAIN_LAST_YEAR
@@ -105,20 +106,33 @@ def flag_groups(x: pd.Series, flag: str) -> dict:
     return {level: flag if level == flag else f"not {flag}" for level in x.unique()}
 
 
-def numeric_label(interval: pd.Interval) -> str:
+def numeric_label(interval: pd.Interval, fmt: str = ",.0f") -> str:
     if np.isinf(interval.left) and np.isinf(interval.right):
         return "all values"
     if np.isinf(interval.left):
-        return f"<= {interval.right:,.0f}"
+        return f"<= {interval.right:{fmt}}"
     if np.isinf(interval.right):
-        return f"> {interval.left:,.0f}"
-    return f"{interval.left:,.0f} to {interval.right:,.0f}"
+        return f"> {interval.left:{fmt}}"
+    return f"{interval.left:{fmt}} to {interval.right:{fmt}}"
 
 
-class WoEBinner:
-    def __init__(self, n_initial: int = 20, min_share: float = 0.05, smoothing: float = 0.5, flags: dict = None):
+def interval_labels(intervals) -> list:
+    """Whole numbers where they tell the bins apart; 4 significant digits for small-scale features (ratios)."""
+    labels = [numeric_label(i) for i in intervals]
+    if len(set(labels)) < len(labels):
+        labels = [numeric_label(i, ".4g") for i in intervals]
+    return labels
+
+
+class WoEBinner(BaseEstimator, TransformerMixin):
+    """sklearn-compatible, so it can sit inside a Pipeline and be refitted as one unit per fold."""
+
+    def __init__(self, n_initial: int = 20, min_share: float = 0.05, smoothing: float = 0.5, flags: dict = None,
+                 numeric: list = None, categorical: list = None):
         self.n_initial = n_initial
         self.flags = FLAGS if flags is None else flags
+        self.numeric = NUMERIC if numeric is None else numeric
+        self.categorical = CATEGORICAL if categorical is None else categorical
         self.min_share = min_share
         self.smoothing = smoothing
         self.edges_: dict | None = None
@@ -129,7 +143,7 @@ class WoEBinner:
         """Bin of every loan, using the bins learned in fit(); categories keep the bin order."""
         if feature in self.edges_:
             bins = pd.cut(x, self.edges_[feature])
-            return bins.cat.rename_categories([numeric_label(i) for i in bins.cat.categories])
+            return bins.cat.rename_categories(interval_labels(bins.cat.categories))
         groups = self.groups_[feature]
         order = list(dict.fromkeys(groups.values())) + ["unseen"]  # low to high default rate
         return pd.Series(pd.Categorical(x.astype(str).map(groups).fillna("unseen"), categories=order),
@@ -137,11 +151,11 @@ class WoEBinner:
 
     def fit(self, X: pd.DataFrame, y: pd.Series) -> "WoEBinner":
         y = y.astype(int)
-        self.edges_ = {f: monotonic_edges(X[f], y, self.n_initial, self.min_share) for f in NUMERIC if f in X}
+        self.edges_ = {f: monotonic_edges(X[f], y, self.n_initial, self.min_share) for f in self.numeric if f in X}
         self.groups_ = {
             f: flag_groups(X[f].astype(str), self.flags[f]) if f in self.flags
             else categorical_groups(X[f].astype(str), y, self.min_share)
-            for f in CATEGORICAL if f in X
+            for f in self.categorical if f in X
         }
         self.tables_ = {f: summarise(self.assign(f, X[f]), y, self.smoothing)
                         for f in [*self.edges_, *self.groups_]}

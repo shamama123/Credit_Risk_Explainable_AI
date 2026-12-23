@@ -73,3 +73,11 @@ def test_flagged_feature_has_two_bins():
     x = pd.Series(["1 year", "NI", "10+ years", "NI", "3 years"])
     groups = flag_groups(x, "NI")
     assert set(groups.values()) == {"NI", "not NI"} and groups["NI"] == "NI"
+
+
+def test_small_scale_bins_get_distinct_labels():
+    rng = np.random.default_rng(2)
+    X = pd.DataFrame({"fico_n": rng.uniform(0.0, 0.6, 20_000)})
+    y = pd.Series((rng.random(20_000) < 0.1 + 0.3 * X["fico_n"]).astype(int))
+    table = WoEBinner(numeric=["fico_n"], categorical=[]).fit(X, y).tables_["fico_n"]
+    assert table.index.is_unique and len(table) > 2

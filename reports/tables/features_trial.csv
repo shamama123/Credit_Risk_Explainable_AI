@@ -1,0 +1,5 @@
+features,gini_gain_mean,folds_improved,signs_ok,passes_d012_rule
+scorecard+loan_to_income,0.0063,4,True,True
+scorecard+monthly_debt,0.0004,4,False,False
+lti_instead_of_loan_amnt,0.0051,4,True,True
+lti_instead_of_loan_and_income,0.0053,4,True,True

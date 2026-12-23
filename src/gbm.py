@@ -9,10 +9,8 @@ Settings are fixed and deliberately plain; tuning comes later. Seeds are fixed.
 """
 from pathlib import Path
 
-import lightgbm as lgb
 import numpy as np
 import pandas as pd
-import xgboost as xgb
 
 from src.config import TRAIN_LAST_YEAR
 from src.leakage import FEATURES
@@ -53,6 +51,10 @@ def positive_weight(y: pd.Series) -> float:
 
 
 def make_model(kind: str, weighted: bool, y_train: pd.Series):
+    # Imported here so modules that only need gbm_frame (the network) do not load two OpenMP runtimes.
+    import lightgbm as lgb
+    import xgboost as xgb
+
     weight = positive_weight(y_train) if weighted else 1.0
     if kind == "xgboost":
         return xgb.XGBClassifier(**XGB_PARAMS, scale_pos_weight=weight)

@@ -4,7 +4,7 @@ A probability-of-default (PD) model for consumer loan applications: a bank-style
 
 The data are approved Lending Club loans issued 2012 to 2015, so every figure describes that portfolio and its approval policy, not the general population of applicants.
 
-**Status:** in progress. The benchmark scorecard, feature pipeline and gradient-boosting challengers with monotonic constraints are complete; a neural network, calibration, the out-of-time test and explanations follow. Results below are cross-validated on 2012-2014; the 2015 test year has not been opened.
+**Status:** in progress. The benchmark scorecard, feature pipeline and gradient-boosting challengers with monotonic constraints and a neural network comparison are complete; calibration, the out-of-time test and explanations follow. Results below are cross-validated on 2012-2014; the 2015 test year has not been opened.
 
 ## Results so far
 
@@ -14,6 +14,7 @@ The data are approved Lending Club loans issued 2012 to 2015, so every figure de
 | Benchmark scorecard | Gini 0.286 (KS 0.208, Brier 0.136) on four time-ordered folds, against 0.162 for the credit score alone |
 | Gradient boosting | XGBoost reaches Gini 0.292 and LightGBM 0.290 on the same features and folds, +0.007 and +0.004 over the scorecard in all 4 folds; class weights leave the ranking unchanged but inflate the mean PD from 0.17 to 0.48, so they are not used (D-015) |
 | Monotonic constraints and tuning | Constraining XGBoost so that a higher credit score never raises PD, and higher debt ratios never lower it, lifts Gini to 0.297 (+0.011 over the scorecard). A 30-trial Optuna search adds 0.0003 and nothing on the held-out fold, so the default settings are kept (D-016) |
+| Neural network | A PyTorch network on the same features and folds reaches Gini 0.297, a tie with constrained XGBoost (gap 0.0002). Two very different model types meet the same ceiling, so the limit is the information in six features. XGBoost is kept because its constraints guarantee the direction of each effect (D-017) |
 | Strongest feature | Loan amount relative to income (information value 0.124, above the credit score at 0.104); default rises from 10% to 27% across its bins |
 | Explainability | Six features, each scored in fixed points (600 points = odds of 50:1, +20 points doubles the odds), so every score is a sum of six readable lines |
 | Decision threshold | A wrongly approved loan costs about ten times a wrongly declined one, so the break-even PD is about 9%; at that cut-off more than half of the funded loans would be declined (see docs/problem_statement.md) |
@@ -47,7 +48,7 @@ Citation: Ariza-Garzón, M. J., Sanz-Guerrero, M., & Arroyo Gallardo, J. (2024).
 |---|---|
 | `src/` | Pipeline scripts, each run as `python -m src.<name>`; `config.py`, `leakage.py`, `validation.py`, `woe.py` and `ratios.py` are shared modules |
 | `sql/` | Numbered SQL queries, run with `python -m src.run_sql sql/<file>.sql` |
-| `tests/` | pytest tests for cleaning, leakage rules, SQL reconciliation, folds, WoE binning, ratios and the scorecard |
+| `tests/` | pytest tests for cleaning, leakage rules, SQL reconciliation, folds, WoE binning, ratios, the scorecard, the boosting models and the network |
 | `reports/tables/` | Aggregate result tables (no borrower rows) |
 | `reports/figures/` | Saved figures |
 | `docs/` | Problem statement, data dictionary, leakage audit |
@@ -83,10 +84,11 @@ Run each script from the repository root. Each script's docstring states what it
 | 7. Feature pipeline | `features` | Ratio features compared in one fitted pipeline (D-014) |
 | 8. Challengers | `gbm` | XGBoost and LightGBM on the same folds, with and without class weights (D-015) |
 | 9. Constraints and tuning | `tune` | Monotonic constraints; Optuna search on three folds with the fourth held out (D-016) |
+| 10. Neural network | `mlp` | PyTorch network on the same folds, early stopping on training loans only (D-017) |
 
 To browse the logged runs: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
-Planned: a neural network (PyTorch), calibration, the out-of-time test on 2015, SHAP-based reason codes, a rating scale and cut-off, fairness checks and the model card.
+Planned: calibration, the out-of-time test on 2015, SHAP-based reason codes, a rating scale and cut-off, fairness checks and the model card.
 
 ## Terminology
 

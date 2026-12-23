@@ -309,3 +309,29 @@ Every analytical decision, with its evidence and its consequences. Each entry is
 - The search stays on record as a tested, negative result: `reports/tables/tune_trials.csv`, `tune_summary.csv` and `tuned_params.json`.
 
 **Status:** Accepted.
+
+## D-017: Neural network kept as a comparison, not as the challenger (2026-12-23)
+
+**Question.** Does a neural network (PyTorch) on the same information beat the constrained XGBoost challenger (D-016)?
+
+**Evidence**
+
+- Network: two hidden layers (32 and 16 units), dropout 0.1, Adam, unweighted binary cross-entropy, seed 42. Inputs are the same 6 features, standardised (loan-to-income on a log scale) and one-hot encoded inside each fold.
+- Early stopping uses the most recent 10% of each fold's training loans, never the validation half-year; it stops after 4 to 11 epochs.
+- Mean Gini 0.2967 (KS 0.217, Brier 0.1356), against 0.2965 for constrained XGBoost and 0.286 for the scorecard. The network is above the scorecard in all 4 folds.
+- On the most recent fold (2014 H2) the network scores 0.317 against 0.316 for XGBoost. The gap between the two (0.0002) is far below the spread across folds (about 0.013).
+- Mean predicted PD 0.166 against an observed 0.170, so the probability level is sound without weighting.
+
+**Decision.**
+
+- Constrained XGBoost stays the challenger. The network ties it, but offers no guarantee that PD moves in the expected direction with each feature, and tree models have exact, fast SHAP explanations for reason codes.
+- The network is kept as a documented comparison and is not taken to the out-of-time test.
+
+**Consequences**
+
+- Boosted trees and a neural network, built very differently, reach the same ceiling (Gini about 0.297) on these 6 features: further gains have to come from more information, not another model type.
+- Calibration and the out-of-time test proceed with the scorecard and constrained XGBoost.
+- Results are in `reports/tables/mlp_cv.csv` and `mlp_summary.csv`; the run is logged in MLflow.
+- On macOS, PyTorch and XGBoost load separate OpenMP runtimes, so the network tests run in their own process.
+
+**Status:** Accepted.

@@ -55,3 +55,9 @@ Each decision records what was decided, why, and what follows from it.
 **Decision:** remove experience_c from the features; the model uses 7 columns. Updates D-007.
 **Reason:** it equals 1 for all 411,273 training loans, so it carries no information.
 **Consequence:** listed as excluded in src/leakage.py, where a test rejects it.
+
+## D-011 Validation design and baselines
+
+**Decision:** models are compared on four expanding-window time folds inside 2012-2014. Each fold trains on every loan issued before a cut-off and validates on the next half-year (2013 H1, 2013 H2, 2014 H1, 2014 H2). The metric set is ROC-AUC and Gini, PR-AUC and KS for ranking, and the Brier score for probability quality. Every model must beat two baselines: the training default rate for everyone, and a logistic regression on FICO alone. 2015 stays locked until the final out-of-time test.
+**Reason:** a lender scores applications that arrive after the model was built, so a random split would let later loans inform the model and overstate performance. Half-year steps give four folds of at least 53,000 validation loans; yearly steps give only two, and quarterly steps make the early folds small. On these folds FICO alone reaches Gini 0.16 (KS 0.12, Brier 0.139 against 0.141 for the constant), and its Gini varies by only 0.01 across folds while the validation default rate rises from 15.7% to 19.1%.
+**Consequence:** `src/validation.py` defines the folds and metrics and raises an error if a loan issued after 2014 reaches them. Results are in reports/tables/baseline_cv.csv and baseline_summary.csv. Brier and PR-AUC depend on the default rate, so models are compared within a fold, not across folds.

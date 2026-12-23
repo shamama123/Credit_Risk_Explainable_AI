@@ -1,45 +1,106 @@
 # Credit Risk Modelling & Explainable AI
 
-A probability-of-default (PD) model for consumer loans, framed for a German consumer lender:
-calibrated, validated out of time, and explained per applicant with reason codes.
+A probability-of-default (PD) model for consumer loan applications: a bank-style scorecard as the benchmark, machine-learning challengers, validation out of time, calibrated probabilities and reason codes that explain each decision to the applicant.
 
-**Status:** in progress. Results and limitations will be added as they are produced.
+The data are approved Lending Club loans issued 2012 to 2015, so every figure describes that portfolio and its approval policy, not the general population of applicants.
+
+**Status:** in progress. The benchmark scorecard and feature pipeline are complete; challenger models, calibration, the out-of-time test and explanations follow. Results below are cross-validated on 2012-2014; the 2015 test year has not been opened.
+
+## Results so far
+
+| Area | Result |
+|---|---|
+| Portfolio | 786,816 loans: 411,273 for training (2012-2014, default rate 17.2%) and 375,543 held out for the out-of-time test (2015, default rate 20.2%) |
+| Benchmark scorecard | Gini 0.286 (KS 0.208, Brier 0.136) on four time-ordered folds, against 0.162 for the credit score alone |
+| Strongest feature | Loan amount relative to income (information value 0.124, above the credit score at 0.104); default rises from 10% to 27% across its bins |
+| Explainability | Six features, each scored in fixed points (600 points = odds of 50:1, +20 points doubles the odds), so every score is a sum of six readable lines |
+| Decision threshold | A wrongly approved loan costs about ten times a wrongly declined one, so the break-even PD is about 9%; at that cut-off more than half of the funded loans would be declined (see docs/problem_statement.md) |
+
+These are interim results from the training years. The out-of-time result on 2015 is the one that counts and is reported once, at the end.
+
+## How the analysis is kept honest
+
+- **Out-of-time design.** Training uses 2012-2014; 2015 stays locked until the final test (D-002, D-011). A code check stops any 2015 loan from reaching training or validation.
+- **Time-ordered validation.** Four expanding-window folds, each training on the past and validating on the next half-year (D-011).
+- **Leakage audit.** The lender's own grade and interest rate, and free-text fields that reveal the issue year, are excluded and blocked by tests (D-007, D-008).
+- **Fitted on training data only.** Cleaning limits, category levels and WoE bins are learned on training loans and refitted inside every fold (D-009, D-012).
+- **Baselines first.** Every model must beat the average default rate and a credit-score-only model (D-011).
+- **One variable per idea.** Features that add no information once a better feature is in are removed, so reason codes stay clear (D-014).
+- **Reproducible runs.** Every model run is logged locally in MLflow with its parameters and fold results.
+- **Decisions are recorded.** Every analytical choice, with its evidence and date, is in [DECISIONS.md](DECISIONS.md).
 
 ## Data
 
-Lending Club loan dataset for granting models: 1,347,681 consumer loans issued 2007 to 2018,
-application-time fields only. The data is not stored in this repository; the download script
-fetches it and verifies its MD5 checksum.
+Lending Club loan dataset for granting models: 1,347,681 consumer loans issued 2007 to 2018, application-time fields only. The data are not stored in this repository; the download script fetches them and verifies the MD5 checksum. No individual borrower records are shown.
 
-> Ariza-Garzón, M. J., Sanz-Guerrero, M., & Arroyo Gallardo, J. (2024).
-> *Lending Club loan dataset for granting models* [Data set]. Zenodo.
-> https://doi.org/10.5281/zenodo.11295916. Licence: CC BY 4.0.
+Citation: Ariza-Garzón, M. J., Sanz-Guerrero, M., & Arroyo Gallardo, J. (2024). Lending Club loan dataset for granting models [Data set]. Zenodo. https://doi.org/10.5281/zenodo.11295916. Licence: CC BY 4.0.
 
-No individual borrower records are shown in this repository.
+- **Population:** loans issued 2012 to 2015 (D-002). Later years are dominated by early outcomes because running loans were removed by the dataset authors.
+- **Target:** the dataset's charge-off flag (D-005). Regulatory default (CRR Art. 178) is 90 days past due; charge-off comes later, so PDs here are likely lower than regulatory PDs.
+- **Train/test boundary:** set once in `src/config.py`.
 
-## How to run
+## Repository layout
 
-Requires Python 3.12. On macOS, XGBoost and LightGBM also need OpenMP: `brew install libomp`.
+| Folder or file | Contents |
+|---|---|
+| `src/` | Pipeline scripts, each run as `python -m src.<name>`; `config.py`, `leakage.py`, `validation.py`, `woe.py` and `ratios.py` are shared modules |
+| `sql/` | Numbered SQL queries, run with `python -m src.run_sql sql/<file>.sql` |
+| `tests/` | pytest tests for cleaning, leakage rules, SQL reconciliation, folds, WoE binning, ratios and the scorecard |
+| `reports/tables/` | Aggregate result tables (no borrower rows) |
+| `reports/figures/` | Saved figures |
+| `docs/` | Problem statement, data dictionary, leakage audit |
+| `DECISIONS.md` | Decisions log with evidence |
+| `MODEL_CARD.md` | Model documentation in the style a bank's validation team expects (completed at the end) |
 
-~~~bash
+Data, the SQLite database and the MLflow store stay local and are never committed.
+
+## Getting started
+
+Python 3.12 is assumed. On macOS, XGBoost and LightGBM also need OpenMP (`brew install libomp`). `requirements-lock.txt` holds the exact versions used.
+
+~~~
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python -m src.build_data    # download, verify and rebuild all data and the SQLite database
-pytest                      # run the tests
-python -m src.run_sql sql/02_default_rate_by_purpose.sql   # run any query
+python -m src.build_data      # download, verify and rebuild all data and the SQLite database
+pytest                        # run the tests
 ~~~
 
-## Repository structure
+### Rebuild the analysis
 
-~~~
-docs/              problem statement, data dictionary, leakage audit
-src/               pipeline code, each step run as python -m src.<name>
-sql/               numbered SQL queries, run with src/run_sql.py
-tests/             pytest tests
-reports/tables/    aggregate result tables (no borrower rows)
-reports/figures/   charts used in this README
-data/              raw and processed data (git-ignored)
-DECISIONS.md       every modelling decision with its reason
-MODEL_CARD.md      bank-style model documentation
-~~~
+Run each script from the repository root. Each script's docstring states what it does and why.
+
+| Stage | Scripts | Produces |
+|---|---|---|
+| 1. Data | `download`, `profile_raw`, `load`, `population` | Verified raw file, typed Parquet, modelling population, default rate by issue quarter (D-001 to D-006) |
+| 2. Leakage and cleaning | `leakage_checks`, `cleaning_checks`, `clean` | Allowed feature list, cleaning rules fitted on training years, clean Parquet (D-007 to D-010) |
+| 3. Database and SQL | `build_database`, `run_sql`, `reconcile_sql_pandas` | SQLite database; SQL totals reconciled with pandas |
+| 4. Exploration | `eda` | Default rates with Wilson intervals; one-feature ranking by Gini |
+| 5. Validation design | `baselines` | Time folds; constant and credit-score baselines (D-011) |
+| 6. Scorecard | `woe`, `scorecard` | WoE bins and information value, points table, cross-validated results logged in MLflow (D-012, D-013) |
+| 7. Feature pipeline | `features` | Ratio features compared in one fitted pipeline (D-014) |
+
+To browse the logged runs: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
+
+Planned: gradient boosting (XGBoost, LightGBM) with tuning and monotonic constraints, a neural network (PyTorch), calibration, the out-of-time test on 2015, SHAP-based reason codes, a rating scale and cut-off, fairness checks and the model card.
+
+## Terminology
+
+| English | Deutsch |
+|---|---|
+| Probability of default (PD) | Ausfallwahrscheinlichkeit |
+| Default | Zahlungsausfall |
+| Creditworthiness | Kreditwürdigkeit |
+| Credit scoring | Kreditscoring |
+| Scorecard | Scorekarte |
+| Out-of-time validation | Out-of-Time-Validierung |
+| Calibration | Kalibrierung |
+| Explainable AI | Erklärbare KI |
+
+## Limitations (so far)
+
+- **Approved loans only.** Rejected applicants have no outcome, so the model is never tested on them (selection bias).
+- **Charge-off, not regulatory default.** The target comes later than 90 days past due, so PDs are likely understated (D-005).
+- **Drift is expected.** The 2015 default rate (20.2%) is above the training average (17.2%), so predicted levels are expected to run low on the test year (D-006).
+- **Few application fields.** Instalment, credit history length and revolving utilisation are not in the dataset, so those features could not be built (D-014).
+- **US loans.** The data describe one US lender's portfolio; results do not transfer to another market without revalidation.

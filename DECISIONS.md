@@ -262,3 +262,27 @@ Every analytical decision, with its evidence and its consequences. Each entry is
 - Results are in `reports/tables/features_cv.csv`, `features_trial.csv` and `ratio_woe_tables.csv`.
 
 **Status:** Accepted.
+
+## D-015: XGBoost without class weights is the challenger (2026-12-23)
+
+**Question.** Do gradient-boosted trees beat the scorecard on the same information, and do class weights help?
+
+**Evidence**
+
+- Same 6 features (raw values, not WoE), same 4 time folds, fixed settings: 400 trees, learning rate 0.05, shallow trees, seed 42.
+- XGBoost reaches Gini 0.292 (KS 0.213, Brier 0.1358) and LightGBM 0.290, against 0.286 for the scorecard. The gains are +0.0065 and +0.0042, both in all 4 folds.
+- Class weights (goods per bad, about 4.8) change mean Gini by 0.0001, but raise the mean predicted PD from 0.166 to 0.48 against an observed 0.170, and worsen Brier from 0.136 to 0.238.
+- Without weights the mean PD (0.166) is close to the observed rate (0.170), slightly low as expected from the rising default rate (D-006).
+
+**Decision.**
+
+- No class weights: they do not change the ranking, and they destroy the probability level that expected loss and the cut-off depend on.
+- Unweighted XGBoost is the challenger taken into tuning. LightGBM is kept as a cross-check.
+
+**Consequences**
+
+- The gain over the scorecard is small (+0.007 Gini). The challenger must keep it after tuning and on the out-of-time year to justify giving up line-by-line points.
+- Oversampling is not used either: it shifts probabilities in the same way and duplicates rows.
+- Results are in `reports/tables/gbm_cv.csv` and `gbm_summary.csv`; runs are logged in MLflow.
+
+**Status:** Accepted.

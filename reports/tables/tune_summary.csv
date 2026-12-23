@@ -1,0 +1,5 @@
+model,gini_mean,gini_std,ks_mean,brier_mean,mean_pd,gini_held_out
+scorecard,0.2859,0.0133,0.2084,0.136,,0.3051
+xgboost_default,0.2924,0.0142,0.2128,0.1358,0.1662,0.3134
+xgboost_default_monotone,0.2965,0.0128,0.2157,0.1357,0.1671,0.3157
+xgboost_tuned_monotone,0.2968,0.0123,0.2157,0.1356,0.1663,0.3152

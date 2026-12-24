@@ -412,3 +412,28 @@ Every analytical decision, with its evidence and its consequences. Each entry is
 - Results are in `reports/tables/shap_importance.csv`, `shap_directions.csv` and `reports/figures/shap_importance.png`.
 
 **Status:** Accepted.
+
+## D-021: Reason codes in English and German, up to four per declined applicant (2026-12-24)
+
+**Question.** Can every declined applicant be given clear, checkable reasons from the champion's TreeSHAP values (D-020)?
+
+**Evidence**
+
+- Rule tested: features whose contribution raises the PD by at least 0.02 log-odds, largest first, at most four; six codes (RC01 to RC06), each text quoting the applicant's own value in English and German.
+- Provisional cut-off at the 9% break-even PD: 337,704 of 375,543 applicants in 2015 (89.9%) would be declined.
+- Reasons given per declined applicant: none 1.6%, one 15.4%, two 36.6%, three 31.4%, four 15.0%.
+- First reason: credit score 35.6%, loan-to-income 27.1%, debt-to-income 17.1%, purpose 10.9%, home ownership 6.3%, employment length not given 1.3%.
+- The first reason differs from the scorecard's for 14.9% of declined applicants; most of these are cases where XGBoost names purpose or debt-to-income and the scorecard names the credit score or loan-to-income.
+
+**Decision.**
+
+- Reason codes follow the tested rule: up to four, only features that raise the PD, at least 0.02 log-odds, texts in English and German with the applicant's value.
+- A declined applicant with no qualifying reason is not given a generic reason; the case goes to manual review.
+
+**Consequences**
+
+- The texts are in `reports/tables/reason_code_texts.csv`; frequencies and the disagreement table are saved as aggregates only.
+- The share without a reason is re-measured at the final cut-off.
+- Declining 90% of applicants at the break-even PD is not a workable policy for this portfolio; the cut-off is set with the rating scale.
+
+**Status:** Accepted.

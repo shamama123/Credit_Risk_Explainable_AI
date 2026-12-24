@@ -387,3 +387,28 @@ Every analytical decision, with its evidence and its consequences. Each entry is
 - Results are in `reports/tables/oot_results.csv` and `oot_gini_gain.csv`. Tagged v0.3.0.
 
 **Status:** Accepted.
+
+## D-020: Exact TreeSHAP as the basis for reason codes (2026-12-24)
+
+**Question.** Can the champion model's predictions be explained per applicant reliably enough to give reasons for a decision?
+
+**Evidence**
+
+- Method: exact TreeSHAP from XGBoost (`pred_contribs`), multiplied by the Platt slope (0.949), on a fixed sample of 50,000 loans from 2015. Contributions add up to the calibrated log-odds (largest gap 5e-06).
+- Importance (share of mean absolute contribution): loan-to-income 32%, credit score 30%, debt-to-income 16%, purpose 12%, home ownership 8%, employment length not given 2%.
+- The scorecard's own contributions (coefficient x WoE) give the same order, every share within 3 percentage points.
+- Every constrained feature pushes in the direction set in D-016 (Spearman of value against contribution: credit score -0.996, debt-to-income +0.994, loan-to-income +0.996, employment not given +0.41).
+- The feature that raises the PD most is the same in both models for 85.2% of applicants. For XGBoost it is the credit score for 33%, loan-to-income for 25% and debt-to-income for 18%.
+
+**Decision.**
+
+- Reason codes are built from the champion's TreeSHAP contributions: only features that raise the PD, ranked by size.
+- No separate SHAP package is used; the explanation comes from the same model object that scores the applicant.
+
+**Consequences**
+
+- The champion's explanations agree with the transparent scorecard, which supports using a boosted model in an explainable process.
+- The 14.8% of applicants whose top reason differs between the models are reviewed when the reason codes are written.
+- Results are in `reports/tables/shap_importance.csv`, `shap_directions.csv` and `reports/figures/shap_importance.png`.
+
+**Status:** Accepted.

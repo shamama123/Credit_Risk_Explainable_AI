@@ -1,0 +1,4 @@
+feature,psi,score_psi
+fico_n,0.0053,0.0036
+dti_n,0.0345,0.0036
+loan_to_income,0.0015,0.0036

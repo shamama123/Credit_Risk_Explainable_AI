@@ -1,0 +1,5 @@
+group,loans,default_rate,mean_pd,pd_minus_default_rate,gini,approval_break_even,approval_half,impact_ratio_break_even,impact_ratio_half
+Midwest,67319,0.2004,0.1925,-0.0079,0.3413,0.1002,0.4886,0.8756,0.9288
+Northeast,75328,0.2063,0.1853,-0.021,0.3158,0.1144,0.5261,1.0,1.0
+South,135272,0.2082,0.1922,-0.016,0.3188,0.1014,0.4922,0.8862,0.9356
+West,97624,0.1906,0.1911,0.0005,0.3327,0.0992,0.4985,0.8673,0.9476

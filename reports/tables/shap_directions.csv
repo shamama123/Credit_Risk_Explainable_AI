@@ -1,0 +1,5 @@
+feature,constraint,spearman,ok
+fico_n,-1,-0.9958,True
+dti_n,1,0.994,True
+loan_to_income,1,0.996,True
+emp_ni,1,0.4102,True

@@ -4,7 +4,7 @@ A probability-of-default (PD) model for consumer loan applications: a bank-style
 
 The data are approved Lending Club loans issued 2012 to 2015, so every figure describes that portfolio and its approval policy, not the general population of applicants.
 
-**Status:** in progress. Complete: the benchmark scorecard, feature pipeline, gradient-boosting challengers with monotonic constraints, a neural network comparison, calibration, the out-of-time test on 2015 (run once), per-applicant explanations, reason codes in English and German, a rating scale with a cost-based cut-off, and fairness and stability checks. Next: the model card. Results are cross-validated on 2012-2014 unless marked as 2015.
+**Status:** in progress. Complete: the benchmark scorecard, feature pipeline, gradient-boosting challengers with monotonic constraints, a neural network comparison, calibration, the out-of-time test on 2015 (run once), per-applicant explanations, reason codes in English and German, a rating scale with a cost-based cut-off, fairness and stability checks, and the model card. Next: an executive summary and a German summary. Results are cross-validated on 2012-2014 unless marked as 2015.
 
 ## Results so far
 
@@ -59,7 +59,7 @@ Citation: Ariza-Garzón, M. J., Sanz-Guerrero, M., & Arroyo Gallardo, J. (2024).
 | `reports/figures/` | Saved figures |
 | `docs/` | Problem statement, data dictionary, leakage audit |
 | `DECISIONS.md` | Decisions log with evidence |
-| `MODEL_CARD.md` | Model documentation in the style a bank's validation team expects (completed at the end) |
+| `MODEL_CARD.md` | Model card: purpose, data, method, performance, explanations, fairness, limitations and monitoring plan |
 
 Data, the SQLite database and the MLflow store stay local and are never committed.
 
@@ -100,7 +100,7 @@ Run each script from the repository root. Each script's docstring states what it
 
 To browse the logged runs: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
-Planned: the model card.
+Planned: an executive summary and a German summary.
 
 ## Terminology
 

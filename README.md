@@ -4,9 +4,9 @@ A probability-of-default (PD) model for consumer loan applications: a bank-style
 
 The data are approved Lending Club loans issued 2012 to 2015, so every figure describes that portfolio and its approval policy, not the general population of applicants.
 
-**Status:** in progress. Complete: the benchmark scorecard, feature pipeline, gradient-boosting challengers with monotonic constraints, a neural network comparison, calibration, the out-of-time test on 2015 (run once), per-applicant explanations, reason codes in English and German, a rating scale with a cost-based cut-off, fairness and stability checks, and the model card. Next: an executive summary and a German summary. Results are cross-validated on 2012-2014 unless marked as 2015.
+**Status:** complete. The [executive summary](docs/executive_summary.md) gives the findings in one page, the [model card](MODEL_CARD.md) documents the champion model, and a [German summary](#zusammenfassung-deutsch) closes this page. Results are cross-validated on 2012-2014 unless marked as 2015.
 
-## Results so far
+## Headline results
 
 | Area | Result |
 |---|---|
@@ -25,7 +25,7 @@ The data are approved Lending Club loans issued 2012 to 2015, so every figure de
 | Explainability | Six features, each scored in fixed points (600 points = odds of 50:1, +20 points doubles the odds), so every score is a sum of six readable lines |
 | Decision threshold | A wrongly approved loan costs about ten times a wrongly declined one, so the break-even PD is about 9%. On 2015 that approves only 10% of applicants (default rate 6.3%), while approving everyone would lose money; a 70% approval rate needs a net margin of about 8.7%. At equal approval rates the champion approves about 10 fewer defaulters per 10,000 applicants than the scorecard (D-022) |
 
-The 2015 row is the out-of-time result: the test year was opened once, after every choice had been fixed (D-019). The other rows are cross-validated on the training years.
+Rows citing D-019 or later are measured on 2015, the out-of-time year, which was opened once after every modelling choice had been fixed. Earlier rows are cross-validated on the training years.
 
 ## How the analysis is kept honest
 
@@ -54,10 +54,10 @@ Citation: Ariza-Garzón, M. J., Sanz-Guerrero, M., & Arroyo Gallardo, J. (2024).
 |---|---|
 | `src/` | Pipeline scripts, each run as `python -m src.<name>`; `config.py`, `leakage.py`, `validation.py`, `woe.py` and `ratios.py` are shared modules |
 | `sql/` | Numbered SQL queries, run with `python -m src.run_sql sql/<file>.sql` |
-| `tests/` | pytest tests for cleaning, leakage rules, SQL reconciliation, folds, WoE binning, ratios, the scorecard, the boosting models and the network |
+| `tests/` | pytest tests for cleaning, leakage rules, SQL reconciliation, folds, WoE binning, ratios, the scorecard, the boosting models, the network, calibration, the out-of-time test, explanations, reason codes, the rating scale and fairness |
 | `reports/tables/` | Aggregate result tables (no borrower rows) |
 | `reports/figures/` | Saved figures |
-| `docs/` | Problem statement, data dictionary, leakage audit |
+| `docs/` | Problem statement, data dictionary, leakage audit, executive summary |
 | `DECISIONS.md` | Decisions log with evidence |
 | `MODEL_CARD.md` | Model card: purpose, data, method, performance, explanations, fairness, limitations and monitoring plan |
 
@@ -100,8 +100,6 @@ Run each script from the repository root. Each script's docstring states what it
 
 To browse the logged runs: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
-Planned: an executive summary and a German summary.
-
 ## Terminology
 
 | English | Deutsch |
@@ -114,8 +112,14 @@ Planned: an executive summary and a German summary.
 | Out-of-time validation | Out-of-Time-Validierung |
 | Calibration | Kalibrierung |
 | Explainable AI | Erklärbare KI |
+| Reason code | Ablehnungsgrund |
+| Master scale | Masterskala |
+| Rating grade | Ratingklasse |
+| Cut-off | Annahmegrenze |
+| Loss given default (LGD) | Verlustquote bei Ausfall |
+| Population stability index (PSI) | Populationsstabilitätsindex |
 
-## Limitations (so far)
+## Limitations
 
 - **Approved loans only.** Rejected applicants have no outcome, so the model is never tested on them (selection bias).
 - **Charge-off, not regulatory default.** The target comes later than 90 days past due, so PDs are likely understated (D-005).
@@ -124,3 +128,18 @@ Planned: an executive summary and a German summary.
 - **Cost assumptions.** Net margin and loss given default are assumptions, not estimates; the cut-off is shown for a grid of values (D-022).
 - **No protected attributes.** Age, sex and nationality are not in the data, so fairness is screened only by geography as a proxy; protected-group fairness is untested (D-023).
 - **US loans.** The data describe one US lender's portfolio; results do not transfer to another market without revalidation.
+
+## Zusammenfassung (Deutsch)
+
+Dieses Projekt entwickelt ein Modell zur Schätzung der Ausfallwahrscheinlichkeit (PD) für Konsumentenkredite und begründet jede Ablehnung mit nachvollziehbaren Gründen auf Deutsch und Englisch.
+
+- **Daten:** 786.816 genehmigte Lending-Club-Kredite aus den USA (2012 bis 2015, Lizenz CC BY 4.0). Trainiert auf 2012 bis 2014, einmalig getestet auf 2015 (Out-of-Time-Validierung).
+- **Modell:** XGBoost mit monotonen Nebenbedingungen und Platt-Kalibrierung; Benchmark ist eine logistische WoE-Scorekarte.
+- **Trennschärfe:** Gini 0,325 auf 2015 gegenüber 0,316 für die Scorekarte und 0,183 für den Kreditscore allein. Der Vorsprung ist statistisch gesichert (95-%-Intervall 0,009 bis 0,011); bei gleicher Annahmequote werden rund 10 Ausfälle je 10.000 Antragsteller vermieden.
+- **Kalibrierung und Rating:** Masterskala A bis G mit monoton steigenden Ausfallraten (3,8 % bis 40,3 %). In den Klassen D bis F unterschätzt das Modell das Risiko um 1 bis 2 Prozentpunkte; vor einem Einsatz wird neu kalibriert.
+- **Erklärbarkeit:** exakte TreeSHAP-Beiträge; bis zu vier Ablehnungsgründe je Antrag, jeweils mit dem Wert des Antragstellers. 98,4 % der Ablehnungen erhalten mindestens einen Grund, die übrigen gehen in die manuelle Prüfung.
+- **Annahmegrenze:** wirtschaftlich begründet (Marge 3 %, LGD 45 %, Break-even-PD 9,1 %) und mit einer Sensitivitätsanalyse über Marge und LGD dargestellt.
+- **Fairness und Stabilität:** Geschützte Merkmale fehlen in den Daten; ersatzweise wird nach Region und Bundesstaat geprüft, die Vier-Fünftel-Regel ist überall erfüllt. Der PSI liegt unter 0,04.
+- **Grenzen:** US-Daten, nur genehmigte Kredite, Zielgröße Abschreibung statt Ausfall nach CRR Art. 178, LGD angenommen, keine Angaben zu Alter oder Geschlecht.
+
+Ausführliche Dokumentation: [Model Card](MODEL_CARD.md), [Executive Summary](docs/executive_summary.md), [Entscheidungsprotokoll](DECISIONS.md).

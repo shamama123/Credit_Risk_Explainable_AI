@@ -1,0 +1,5 @@
+approval_rate,pd_cutoff,margin_needed,default_rate_approved_xgboost,default_rate_approved_scorecard,defaults_avoided_per_10000_applicants
+0.3,0.1377,0.0479,0.1,0.1029,8.734
+0.5,0.1771,0.0645,0.1268,0.1287,9.7725
+0.7,0.2249,0.087,0.1527,0.1544,12.169
+0.9,0.312,0.136,0.1821,0.1827,6.0446

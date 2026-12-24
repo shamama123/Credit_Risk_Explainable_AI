@@ -437,3 +437,30 @@ Every analytical decision, with its evidence and its consequences. Each entry is
 - Declining 90% of applicants at the break-even PD is not a workable policy for this portfolio; the cut-off is set with the rating scale.
 
 **Status:** Accepted.
+
+## D-022: Master scale A to G and a cost-based cut-off rule (2026-12-24)
+
+**Question.** How are calibrated PDs turned into rating grades and an approve or decline decision, and do the grades hold on 2015?
+
+**Evidence**
+
+- Seven grades with PD bands fixed before 2015 was read: A below 6%, B 6-9%, C 9-13%, D 13-18%, E 18-25%, F 25-35%, G 35% and above. Every grade holds between 3.6% and 26.1% of the 2015 loans.
+- Observed default rates rise with every grade, from 3.8% in A to 40.3% in G.
+- One-sided binomial test (too many defaults, alpha 0.01): A, B, C and G pass; D, E and F fail, with default rates 1 to 2 percentage points above the mean PD (16.5% against 15.5%, 23.2% against 21.2%, 31.3% against 29.1%).
+- Cut-off at the break-even PD of the problem statement (3% net margin, 45% LGD, PD below 9.1%): 10.3% of 2015 applicants approved, default rate 6.3% among them against 21.8% among the declined; realised profit +19 per applicant against -912 if every applicant were approved.
+- The break-even PD, and with it the approval rate, depends strongly on the assumptions: from 5% (3% margin, 60% LGD) to 84% (9% margin, 35% LGD). Approving 70% of applicants breaks even only at a net margin of about 8.7%.
+- At equal approval rates the champion approves 6 to 12 fewer defaulters per 10,000 applicants than the scorecard (for example 12.7% against 12.9% at 50% approval).
+
+**Decision.**
+
+- The master scale A to G is adopted as fixed.
+- The decision rule is: approve when the calibrated PD is below the break-even PD for the stated margin and LGD. Under the problem statement's assumptions this approves grades A and B.
+- The margin and LGD are business inputs, not model outputs; the cut-off is reported with its sensitivity grid, not as one number.
+
+**Consequences**
+
+- Grades D to F underestimate risk on 2015, in line with the level gap in D-019. Before use, the calibration is refreshed on the most recent outcomes, and the binomial test per grade is part of monitoring.
+- The model's value over the scorecard is about 10 fewer defaults per 10,000 applicants at the same approval rate; the business case states this, not only the Gini gain.
+- Results are in `reports/tables/master_scale_2015.csv`, `cutoff_2015.csv`, `cutoff_sensitivity.csv` and `approval_rate_comparison.csv`.
+
+**Status:** Accepted.

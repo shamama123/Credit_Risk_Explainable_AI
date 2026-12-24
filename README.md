@@ -4,7 +4,7 @@ A probability-of-default (PD) model for consumer loan applications: a bank-style
 
 The data are approved Lending Club loans issued 2012 to 2015, so every figure describes that portfolio and its approval policy, not the general population of applicants.
 
-**Status:** in progress. Complete: the benchmark scorecard, feature pipeline, gradient-boosting challengers with monotonic constraints, a neural network comparison, calibration, the out-of-time test on 2015 (run once), per-applicant explanations, reason codes in English and German, and a rating scale with a cost-based cut-off. Next: fairness checks and the model card. Results are cross-validated on 2012-2014 unless marked as 2015.
+**Status:** in progress. Complete: the benchmark scorecard, feature pipeline, gradient-boosting challengers with monotonic constraints, a neural network comparison, calibration, the out-of-time test on 2015 (run once), per-applicant explanations, reason codes in English and German, a rating scale with a cost-based cut-off, and fairness and stability checks. Next: the model card. Results are cross-validated on 2012-2014 unless marked as 2015.
 
 ## Results so far
 
@@ -20,6 +20,7 @@ The data are approved Lending Club loans issued 2012 to 2015, so every figure de
 | Explanations | Exact TreeSHAP values add up to each calibrated prediction. Loan-to-income (32%) and the credit score (30%) drive most of the PD, and the scorecard gives the same order within 3 points. Both models name the same main risk factor for 85% of applicants (D-020) |
 | Reason codes | Each declined applicant gets up to four reasons in English and German, each quoting the applicant's own value. 98.4% of declined applicants receive at least one reason; the rest go to manual review (D-021) |
 | Rating scale | Seven grades (A to G) with fixed PD bands; on 2015 the default rate rises from 3.8% in A to 40.3% in G. The binomial test passes in A, B, C and G and fails in D to F, where defaults run 1 to 2 points above the PD (D-022) |
+| Fairness and stability | No protected attributes are in the data, so groups are screened by geography. Across 4 census regions and the larger states the champion ranks alike (Gini 0.30 to 0.37) and every region meets the four-fifths rule on approval rates. Score and feature PSI between training and 2015 stay below 0.04, so the higher 2015 Gini is not due to a population shift (D-023) |
 | Strongest feature | Loan amount relative to income (information value 0.124, above the credit score at 0.104); default rises from 10% to 27% across its bins |
 | Explainability | Six features, each scored in fixed points (600 points = odds of 50:1, +20 points doubles the odds), so every score is a sum of six readable lines |
 | Decision threshold | A wrongly approved loan costs about ten times a wrongly declined one, so the break-even PD is about 9%. On 2015 that approves only 10% of applicants (default rate 6.3%), while approving everyone would lose money; a 70% approval rate needs a net margin of about 8.7%. At equal approval rates the champion approves about 10 fewer defaulters per 10,000 applicants than the scorecard (D-022) |
@@ -95,10 +96,11 @@ Run each script from the repository root. Each script's docstring states what it
 | 13. Explanations | `explain` | TreeSHAP contributions, direction checks and comparison with the scorecard (D-020) |
 | 14. Reason codes | `reason_codes` | Reason texts in English and German, how often each is given, disagreement with the scorecard (D-021) |
 | 15. Rating and cut-off | `rating` | Master scale with binomial tests, cost-based cut-off, sensitivity to margin and LGD, comparison at equal approval rates (D-022) |
+| 16. Fairness and stability | `fairness` | Results by census region and state with four-fifths ratios; PSI for the score and each feature (D-023) |
 
 To browse the logged runs: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
-Planned: fairness checks and the model card.
+Planned: the model card.
 
 ## Terminology
 
@@ -120,4 +122,5 @@ Planned: fairness checks and the model card.
 - **Drift is expected.** The 2015 default rate (20.2%) is above the training average (17.2%), so predicted levels are expected to run low on the test year (D-006). The 2015 test confirmed it: calibrated PDs run about 1 percentage point low (D-019).
 - **Few application fields.** Instalment, credit history length and revolving utilisation are not in the dataset, so those features could not be built (D-014).
 - **Cost assumptions.** Net margin and loss given default are assumptions, not estimates; the cut-off is shown for a grid of values (D-022).
+- **No protected attributes.** Age, sex and nationality are not in the data, so fairness is screened only by geography as a proxy; protected-group fairness is untested (D-023).
 - **US loans.** The data describe one US lender's portfolio; results do not transfer to another market without revalidation.

@@ -464,3 +464,32 @@ Every analytical decision, with its evidence and its consequences. Each entry is
 - Results are in `reports/tables/master_scale_2015.csv`, `cutoff_2015.csv`, `cutoff_sensitivity.csv` and `approval_rate_comparison.csv`.
 
 **Status:** Accepted.
+
+## D-023: Fairness screen by geography and population stability (2026-12-24)
+
+**Question.** Does the champion rank, scale and approve applicants alike across regions and states, and did the applicant population shift between training and 2015?
+
+**Evidence**
+
+- The data hold no protected attributes (age, sex, nationality), so a direct test is not possible. Address state, kept out of the model (D-007), serves as a proxy grouping: the four US census regions and the 24 states with at least 5,000 loans in 2015.
+- Ranking holds in every group: Gini 0.316 to 0.341 by region and 0.301 to 0.371 by state, against 0.325 overall.
+- PD level: the mean PD is below the default rate in three of four regions, by 0.8 to 2.1 percentage points (Northeast largest); the West is on target. The largest state gap is WI at -2.6 points.
+- Four-fifths rule at an illustrative 50% approval rate (PD cut-off 0.177): region ratios 0.93 to 1.00; no state below 0.8 (lowest NC at 0.97).
+- Four-fifths rule at the break-even cut-off (D-022, PD 0.091): region ratios 0.87 to 1.00; no state below 0.8 (lowest NC at 0.89).
+- Score PSI on the rating grades, newest 10% of training loans against 2015: 0.004. Feature PSI, 2012-2014 against 2015: debt-to-income 0.035, credit score 0.005, loan-to-income 0.002.
+- Spread of the score (standard deviation of the log-odds): 0.606 in the reference window, 0.618 in 2015.
+
+**Decision.**
+
+- The champion passes the geographic screen at both policies; no group-specific adjustment is made.
+- Monitoring uses the score and feature PSI (below 0.1 stable, 0.1 to 0.25 review, above 0.25 action) together with the binomial test per grade (D-022).
+- Fairness for protected groups is recorded as untested, not as passed.
+
+**Consequences**
+
+- The higher Gini on 2015 (D-019) is not explained by a population shift: inputs and scores are stable, and the score spread widens by only 2%. Ranking power was already rising across the time folds; the newest fold reached 0.316 (D-016), so 2015 is 0.009 above it. Open: whether this trend continues.
+- The PD level gap is portfolio-wide (D-019) rather than regional, which supports one recalibration instead of group-specific ones.
+- A protected-attribute test needs data this dataset does not provide; the model card states this as a limitation.
+- Results are in `reports/tables/fairness_by_region.csv`, `fairness_by_state.csv` and `stability_psi.csv`.
+
+**Status:** Accepted.

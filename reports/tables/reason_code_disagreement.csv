@@ -1,0 +1,7 @@
+XGBoost top,Credit score (FICO),Debt-to-income ratio,Employment length not given,Home ownership,Loan purpose,Loan-to-income ratio
+Credit score (FICO),0,2,0,0,6,1526
+Debt-to-income ratio,9126,0,27,264,3816,7654
+Employment length not given,1315,262,0,0,2,274
+Home ownership,3576,270,0,0,1,2003
+Loan purpose,10254,1898,1549,1200,0,3323
+Loan-to-income ratio,1744,279,5,14,0,0

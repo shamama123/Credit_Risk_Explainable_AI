@@ -1,0 +1,7 @@
+code,feature,english,german
+RC01,Credit score (FICO),Credit score of {v} is lower than for most approved applicants,Der Kredit-Score von {v} liegt unter dem der meisten bewilligten Antragsteller
+RC02,Loan-to-income ratio,Requested amount is high relative to income ({v} of annual income),Der beantragte Betrag ist im Verhältnis zum Einkommen hoch ({v} des Jahreseinkommens)
+RC03,Debt-to-income ratio,Existing debt payments are high relative to income (debt-to-income {v}),Die bestehenden Schuldenzahlungen sind im Verhältnis zum Einkommen hoch (Schuldenquote {v})
+RC04,Loan purpose,Loan purpose ({v}) carries a higher repayment risk,Der Verwendungszweck ({v}) ist mit einem höheren Ausfallrisiko verbunden
+RC05,Home ownership,Housing situation ({v}) is associated with a higher repayment risk,Die Wohnsituation ({v}) ist mit einem höheren Ausfallrisiko verbunden
+RC06,Employment length not given,Length of employment was not provided,Die Dauer der Beschäftigung wurde nicht angegeben

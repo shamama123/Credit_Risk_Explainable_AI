@@ -1,0 +1,7 @@
+feature,code,reason,first_reason_share,any_reason_share
+fico_n,RC01,Credit score (FICO),0.3562,0.625
+loan_to_income,RC02,Loan-to-income ratio,0.2714,0.4206
+dti_n,RC03,Debt-to-income ratio,0.1711,0.5272
+purpose,RC04,Loan purpose,0.1089,0.3674
+home_ownership_n,RC05,Home ownership,0.0626,0.4246
+emp_ni,RC06,Employment length not given,0.0134,0.0617

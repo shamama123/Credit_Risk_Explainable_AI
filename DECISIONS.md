@@ -361,3 +361,29 @@ Every analytical decision, with its evidence and its consequences. Each entry is
 - Results are in `reports/tables/calibration_cv.csv`, `calibration_summary.csv` and `reports/figures/calibration_reliability.png`.
 
 **Status:** Accepted.
+
+## D-019: Out-of-time result on 2015; constrained XGBoost with Platt scaling is the champion (2026-12-24)
+
+**Question.** Do the choices fixed on 2012-2014 hold on the held-out year, and which model goes forward?
+
+**Evidence**
+
+- Test year 2015: 375,543 loans, default rate 20.2%. Opened once, with the models and calibration fixed in D-014 to D-018; nothing was changed afterwards.
+- Gini: constrained XGBoost 0.325, scorecard 0.316, credit score alone 0.183. KS 0.234 and 0.229.
+- Gain of XGBoost over the scorecard: +0.0097, 95% paired bootstrap interval 0.0085 to 0.0109 (200 resamples, positive in all).
+- Both models rank better on 2015 than in cross-validation (+0.030 Gini), in both half-years (XGBoost 0.312 in H1, 0.335 in H2). The rise follows the trend across the folds (0.283 to 0.316) and is not yet explained.
+- Level: Platt scaling lifts the mean PD from 0.178 to 0.191 against 0.202 observed and halves the calibration error (ECE 0.024 to 0.012); slope 1.02, intercept 0.10, so PDs still run about 1 percentage point low.
+
+**Decision.**
+
+- Constrained XGBoost with Platt scaling (D-016, D-018) is the champion model and goes forward to explanations, the rating scale and the cut-off.
+- The scorecard stays as the benchmark and the fallback.
+- 2015 is not used to recalibrate or refit; the level gap is reported as found.
+
+**Consequences**
+
+- The gain over the scorecard is small but certain on 375,543 loans; whether it is worth the loss of a points table is argued in the model card.
+- Open: why ranking improved in 2015. Hypotheses: a wider spread of applicants after the policy loosened (D-010), early outcomes dominating the newest loans (D-002), or more training data. To be checked with the score distribution (PSI) and default rate by score band.
+- Results are in `reports/tables/oot_results.csv` and `oot_gini_gain.csv`. Tagged v0.3.0.
+
+**Status:** Accepted.

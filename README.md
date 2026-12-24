@@ -4,7 +4,7 @@ A probability-of-default (PD) model for consumer loan applications: a bank-style
 
 The data are approved Lending Club loans issued 2012 to 2015, so every figure describes that portfolio and its approval policy, not the general population of applicants.
 
-**Status:** in progress. The benchmark scorecard, feature pipeline and gradient-boosting challengers with monotonic constraints a neural network comparison and calibration are complete; the out-of-time test and explanations follow. Results below are cross-validated on 2012-2014; the 2015 test year has not been opened.
+**Status:** in progress. The benchmark scorecard, feature pipeline and gradient-boosting challengers with monotonic constraints, a neural network comparison and calibration are complete, and the out-of-time test on 2015 has been run once; explanations follow. Results are cross-validated on 2012-2014 unless marked as 2015.
 
 ## Results so far
 
@@ -16,11 +16,12 @@ The data are approved Lending Club loans issued 2012 to 2015, so every figure de
 | Monotonic constraints and tuning | Constraining XGBoost so that a higher credit score never raises PD, and higher debt ratios never lower it, lifts Gini to 0.297 (+0.011 over the scorecard). A 30-trial Optuna search adds 0.0003 and nothing on the held-out fold, so the default settings are kept (D-016) |
 | Neural network | A PyTorch network on the same features and folds reaches Gini 0.297, a tie with constrained XGBoost (gap 0.0002). Two very different model types meet the same ceiling, so the limit is the information in six features. XGBoost is kept because its constraints guarantee the direction of each effect (D-017) |
 | Calibration | Both models already rank and scale well (calibration slope about 1); the error is in the PD level. Platt scaling fitted on the newest training loans cuts the calibration error from 0.015 to 0.010 without changing the ranking; isotonic regression costs Gini and is not used (D-018) |
+| Out-of-time test (2015) | On 375,543 loans never used for any choice, constrained XGBoost reaches Gini 0.325 and the scorecard 0.316, against 0.183 for the credit score alone. The gain of +0.010 has a 95% bootstrap interval of 0.009 to 0.011. Calibrated PDs average 19.1% against 20.2% observed (D-019) |
 | Strongest feature | Loan amount relative to income (information value 0.124, above the credit score at 0.104); default rises from 10% to 27% across its bins |
 | Explainability | Six features, each scored in fixed points (600 points = odds of 50:1, +20 points doubles the odds), so every score is a sum of six readable lines |
 | Decision threshold | A wrongly approved loan costs about ten times a wrongly declined one, so the break-even PD is about 9%; at that cut-off more than half of the funded loans would be declined (see docs/problem_statement.md) |
 
-These are interim results from the training years. The out-of-time result on 2015 is the one that counts and is reported once, at the end.
+The 2015 row is the out-of-time result: the test year was opened once, after every choice had been fixed (D-019). The other rows are cross-validated on the training years.
 
 ## How the analysis is kept honest
 
@@ -87,10 +88,11 @@ Run each script from the repository root. Each script's docstring states what it
 | 9. Constraints and tuning | `tune` | Monotonic constraints; Optuna search on three folds with the fourth held out (D-016) |
 | 10. Neural network | `mlp` | PyTorch network on the same folds, early stopping on training loans only (D-017) |
 | 11. Calibration | `calibrate` | Raw, Platt and isotonic PDs compared; reliability chart (D-018) |
+| 12. Out-of-time test | `oot` | 2015 results for the whole year and per half-year; bootstrap interval for the Gini gain (D-019) |
 
 To browse the logged runs: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
-Planned: the out-of-time test on 2015, SHAP-based reason codes, a rating scale and cut-off, fairness checks and the model card.
+Planned: SHAP-based reason codes, a rating scale and cut-off, fairness checks and the model card.
 
 ## Terminology
 
@@ -109,6 +111,6 @@ Planned: the out-of-time test on 2015, SHAP-based reason codes, a rating scale a
 
 - **Approved loans only.** Rejected applicants have no outcome, so the model is never tested on them (selection bias).
 - **Charge-off, not regulatory default.** The target comes later than 90 days past due, so PDs are likely understated (D-005).
-- **Drift is expected.** The 2015 default rate (20.2%) is above the training average (17.2%), so predicted levels are expected to run low on the test year (D-006).
+- **Drift is expected.** The 2015 default rate (20.2%) is above the training average (17.2%), so predicted levels are expected to run low on the test year (D-006). The 2015 test confirmed it: calibrated PDs run about 1 percentage point low (D-019).
 - **Few application fields.** Instalment, credit history length and revolving utilisation are not in the dataset, so those features could not be built (D-014).
 - **US loans.** The data describe one US lender's portfolio; results do not transfer to another market without revalidation.
